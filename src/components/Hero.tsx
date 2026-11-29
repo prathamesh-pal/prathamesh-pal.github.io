@@ -4,7 +4,7 @@ export default function Hero() {
   return (
     <section id="about" className="sec hero" aria-labelledby="name">
       <h1 id="name" className="name"><span>Prathamesh Pal</span></h1>
-      <p className="role">Full-stack developer &amp; student</p>
+      <p className="role">* Building things that work while I sleep.</p>
       <div className="about-copy">
         <p>I’m Prathamesh Pal, a curious learner who loves exploring how things work in code, math, and life.</p>
         <p>I enjoy building with <b>Python</b> and <b>JavaScript</b>, and I’m driven by a constant desire to understand, create, and improve.</p>

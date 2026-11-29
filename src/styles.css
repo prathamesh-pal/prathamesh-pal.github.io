@@ -13,7 +13,7 @@
    9. Certificates + lightbox
    10. Contact
    11. Top bar
-   12. Dock
+   12. Dock (glass)
    13. Responsive
    14. Preferences + print
 */
@@ -51,7 +51,9 @@
 
 /* ---------- 2. tokens ---------- */
 :root,
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+.dock[data-theme="dark"],
+.theme-btn[data-theme="dark"] {
   --bg: #000;
   --fg: #ebe7df;
   --muted: rgb(235 231 223 / 0.7);
@@ -60,16 +62,26 @@
   --hatch: rgb(235 231 223 / 0.1);
   --underline: rgb(235 231 223 / 0.3);
   --accent: #9db2ff;
-  --dock: rgb(20 19 17 / 0.72);
+  --dock: rgb(20 19 17 / 0.45);
   --dock-solid: #141311;
-  --pill: rgb(235 231 223 / 0.12);
+  --pill: rgb(235 231 223 / 0.14);
   --pill-hover: rgb(235 231 223 / 0.08);
-  --shadow: 0 8px 28px rgb(0 0 0 / 0.45);
+  --glass-hi: rgb(255 255 255 / 0.22);
+  --glass-lo: rgb(0 0 0 / 0.35);
+  --sheen: rgb(235 231 223 / 0.16);
+  --shadow: 0 18px 40px -12px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
   --scrim: rgb(0 0 0 / 0.65);
+  /* theme toggle icons: the sun shows on dark, the moon waits turned and shrunk */
+  --ico-moon-o: 0;
+  --ico-moon-t: rotate(-90deg) scale(0.6);
+  --ico-sun-o: 1;
+  --ico-sun-t: none;
   color-scheme: dark;
 }
 
-:root[data-theme="light"] {
+:root[data-theme="light"],
+.dock[data-theme="light"],
+.theme-btn[data-theme="light"] {
   --bg: #f4f1e8;
   --fg: #1a1815;
   --muted: rgb(26 24 21 / 0.78);
@@ -78,12 +90,19 @@
   --hatch: rgb(26 24 21 / 0.11);
   --underline: rgb(26 24 21 / 0.32);
   --accent: #3345b0;
-  --dock: rgb(250 248 242 / 0.8);
+  --dock: rgb(250 248 242 / 0.55);
   --dock-solid: #faf8f2;
-  --pill: rgb(26 24 21 / 0.08);
+  --pill: rgb(26 24 21 / 0.1);
   --pill-hover: rgb(26 24 21 / 0.06);
-  --shadow: 0 8px 28px rgb(26 24 21 / 0.14);
+  --glass-hi: rgb(255 255 255 / 0.9);
+  --glass-lo: rgb(26 24 21 / 0.1);
+  --sheen: rgb(255 255 255 / 0.75);
+  --shadow: 0 18px 40px -14px rgb(26 24 21 / 0.28), 0 2px 6px rgb(26 24 21 / 0.08);
   --scrim: rgb(26 24 21 / 0.5);
+  --ico-moon-o: 1;
+  --ico-moon-t: none;
+  --ico-sun-o: 0;
+  --ico-sun-t: rotate(90deg) scale(0.6);
   color-scheme: light;
 }
 
@@ -252,7 +271,6 @@ li {
   right: -1px;
   height: 1px;
   background: var(--border);
-
 }
 
 .sec {
@@ -392,10 +410,6 @@ a:focus-visible .ed-arrow {
 :root[data-theme="light"] .datum {
   filter: none;
 }
-
-/* :root[data-theme="light"] .datum {
-  filter: contrast(0.9) sepia(0.12);
-} */
 
 .name {
   font-size: clamp(48px, 11vw, 76px);
@@ -665,10 +679,12 @@ a:focus-visible .ed-arrow {
   margin-left: 2px;
 }
 
-/* ---------- 12. dock ---------- */
+/* ---------- 12. dock (glass) ---------- */
 .dock {
   --p: 0;
   /* scroll progress, set by JS */
+  --mx: 50%;
+  /* pointer x for the sheen, set by JS */
   position: fixed;
   z-index: 10;
   left: 50%;
@@ -676,13 +692,19 @@ a:focus-visible .ed-arrow {
   transform: translateX(-50%);
   display: flex;
   align-items: center;
+  gap: 4px;
   max-width: calc(100vw - 24px);
-  padding: 4px;
+  padding: 5px;
   border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
   background: var(--dock);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: inset 0 0 0 1px var(--border), var(--shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 var(--glass-lo);
   animation: dock-in 0.8s 0.5s var(--ease) both;
 }
 
@@ -692,6 +714,24 @@ a:focus-visible .ed-arrow {
   }
 }
 
+/* gradient hairline edge: bright at the corners, quiet in the middle */
+.dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(160deg, var(--glass-hi), transparent 40%, transparent 60%, var(--glass-hi));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* reading progress */
 .dock::after {
   content: "";
   position: absolute;
@@ -704,6 +744,8 @@ a:focus-visible .ed-arrow {
   opacity: 0.85;
   transform: scaleX(var(--p));
   transform-origin: left;
+  z-index: 3;
+  pointer-events: none;
 }
 
 @keyframes dock-in {
@@ -711,6 +753,28 @@ a:focus-visible .ed-arrow {
     opacity: 0;
     transform: translate(-50%, 24px);
   }
+}
+
+/* specular highlight that follows the pointer */
+.dock .sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(140px 70px at var(--mx) -10%, var(--sheen), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .dock:hover .sheen {
+    opacity: 1;
+  }
+}
+
+.dock nav {
+  position: relative;
+  z-index: 1;
 }
 
 .dock ul {
@@ -730,7 +794,9 @@ a:focus-visible .ed-arrow {
   width: var(--w);
   border-radius: 999px;
   background: var(--pill);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    0 4px 12px -4px rgb(0 0 0 / 0.35);
   transform: translateX(var(--x));
   transition: transform 0.45s var(--spring), width 0.45s var(--spring);
   pointer-events: none;
@@ -752,6 +818,12 @@ a:focus-visible .ed-arrow {
   transition: color 0.2s;
 }
 
+/* the dock clips overflow, so keep focus rings inside it */
+.dock a:focus-visible,
+.theme-btn:focus-visible {
+  outline-offset: -2px;
+}
+
 .dock a span {
   display: block;
   transform: scale(var(--s, 1));
@@ -767,13 +839,22 @@ a:focus-visible .ed-arrow {
   transform: scale(0.94);
 }
 
+.dock .divider {
+  position: relative;
+  z-index: 1;
+  width: 1px;
+  height: 18px;
+  margin-inline: 2px;
+  background: linear-gradient(transparent, var(--underline), transparent);
+}
+
 .theme-btn {
   position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
-  margin-left: 4px;
   border-radius: 999px;
   color: var(--subtle);
   transition: color 0.2s, background 0.2s, transform 0.2s var(--ease);
@@ -794,30 +875,81 @@ a:focus-visible .ed-arrow {
   }
 }
 
-.theme-btn svg {
+.theme-btn .ico {
+  grid-area: 1 / 1;
+  overflow: visible;
+  transition: transform 450ms var(--ease), opacity 220ms var(--ease);
+}
+
+.theme-btn .moon {
+  opacity: var(--ico-moon-o);
+  transform: var(--ico-moon-t);
+}
+
+.theme-btn .sun {
+  opacity: var(--ico-sun-o);
+  transform: var(--ico-sun-t);
+}
+
+/* theme switch layers: the flood paints under the dock, the drop / ripples / rain over it */
+.veil,
+.veil-fx {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.veil {
+  z-index: 9;
+  isolation: isolate;
+}
+
+.veil-fx {
+  z-index: 11;
+}
+
+.pts__flood,
+.pts__layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pts__layer {
+  display: block;
+}
+
+.veil-fx .pts__layer {
+  z-index: auto;
+}
+
+.pts__drop {
+  position: absolute;
+  width: 22px;
+  height: 30px;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.pts__drop svg {
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
 
-.theme-btn .sun,
-.theme-btn .moon {
-  transform-origin: 8px 8px;
-  transition: opacity 0.3s, transform 0.6s var(--ease);
-}
-
-.theme-btn.dark .sun,
-.theme-btn.light .moon {
-  opacity: 1;
-  transform: none;
-}
-
-.theme-btn.dark .moon {
+.pts__ripple {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
   opacity: 0;
-  transform: rotate(-80deg) scale(0.5);
-}
-
-.theme-btn.light .sun {
-  opacity: 0;
-  transform: rotate(80deg) scale(0.5);
 }
 
 /* ---------- 13. responsive ---------- */
@@ -892,6 +1024,8 @@ a:focus-visible .ed-arrow {
 
   .water,
   .dock,
+  .veil,
+  .veil-fx,
   .top .hello {
     display: none !important;
   }

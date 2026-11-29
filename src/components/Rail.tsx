@@ -13,7 +13,7 @@ export default function Rail({ active, theme, onToggle }: Props) {
           {SECTIONS.map((s) => (
             <li key={s.id}>
               <a href={`#${s.id}`} aria-label={s.title} aria-current={s.id === active ? "location" : undefined}>
-                <span className="zone">{s.zone}</span>
+                <span className="zone">{s.short}</span>
                 <span className="zone-name">{s.title}</span>
               </a>
             </li>

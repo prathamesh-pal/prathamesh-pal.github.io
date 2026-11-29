@@ -15,7 +15,7 @@ import Contacts from "./components/Contacts";
 const PAGES = [Hero, Projects, Skills, ExperimentalWork, ExperienceEducation, Contacts];
 
 export default function App() {
-  const { theme, toggle } = useTheme();
+  const { theme, set } = useTheme();
   const [active, setActive] = useState<string>(SECTIONS[0].id);
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export default function App() {
           </Fragment>
         ))}
       </main>
-      <Dock active={active} theme={theme} onToggle={toggle} />
+      <Dock active={active} theme={theme} onSet={set} />
     </>
   );
 }

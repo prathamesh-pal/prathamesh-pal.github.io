@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
 
 type Theme = "light" | "dark";
@@ -15,6 +15,10 @@ const read = (): Theme => {
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(read);
 
+  /* keep <html data-theme> equal to the state from the very first paint, so the page never shows
+     a different theme than the toggle thinks it is on (the flood would otherwise paint black on black) */
+  useLayoutEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+
   const apply = useCallback((next: Theme) => {
     flushSync(() => setTheme(next));
     document.documentElement.dataset.theme = next;
@@ -27,5 +31,8 @@ export function useTheme() {
     else apply(next);
   }, [theme, apply]);
 
-  return { theme, toggle };
+  /* applies a theme at once, with no view transition: the dock's own switch effect calls this */
+  const set = apply;
+
+  return { theme, toggle, set };
 }
