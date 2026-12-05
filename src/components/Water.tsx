@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 const CELL = 6;       // px per simulation cell; the grid is drawn smoothed-up to full size
-const DAMP = 0.984;   // how slowly ripples die
+const DAMP = 0.950;   // how slowly ripples die
 
 /** A shallow pool behind the page. Move, click, or scroll and it ripples; it fades out beneath the column. */
 export default function Water() {
@@ -68,6 +68,12 @@ export default function Water() {
       drop(x / CELL, Math.random() * h, Math.min(32, d * 0.5), 2.6);
     };
 
+    /* other layers (the fish) disturb the same water through one window event; x, y in CSS px */
+    const onDisturb = (e: Event) => {
+      const d = (e as CustomEvent<{ x: number; y: number; amp: number; r: number }>).detail;
+      if (d) drop(d.x / CELL, d.y / CELL, d.amp, d.r);
+    };
+
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
       if (t - last < 14) return;   // ~60fps cap on high-refresh screens
@@ -105,11 +111,12 @@ export default function Water() {
     addEventListener("pointerdown", onDown, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("water:disturb", onDisturb);
     return () => {
       cancelAnimationFrame(raf); mo.disconnect();
       removeEventListener("resize", size); removeEventListener("pointermove", onMove);
       removeEventListener("pointerdown", onDown); document.removeEventListener("pointerleave", onLeave);
-      removeEventListener("scroll", onScroll);
+      removeEventListener("scroll", onScroll); removeEventListener("water:disturb", onDisturb);
     };
   }, []);
 

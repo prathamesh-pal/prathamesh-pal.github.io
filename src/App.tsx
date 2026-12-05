@@ -5,6 +5,7 @@ import { useTheme } from "./useTheme";
 import Dock from "./components/Dock";
 import Header from "./components/Header";
 import Water from "./components/Water";
+import Fish from "./components/Fish";
 import Hero from "./components/Hero";
 import Skills from "./components/Skills";
 import Projects from "./components/Projects";
@@ -30,6 +31,7 @@ export default function App() {
   return (
     <>
       <Water />
+      <Fish />
       <main className="page">
         <Header />
         {PAGES.map((Page, i) => (
